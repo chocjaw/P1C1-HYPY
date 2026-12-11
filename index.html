@@ -64,6 +64,10 @@ body[data-mode=test] #st{display:none}
 body[data-mode=pic] #m{--lw:0px}body[data-mode=pic] #L,body[data-mode=pic] #T{display:none}
 .pc{border:0;border-radius:20px;background:var(--pad);border-bottom:7px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:6px;cursor:pointer;color:#2d3f4d;font-weight:800;font-size:clamp(18px,3.6vmin,32px)}
 .pc svg{flex:1;min-height:0;width:100%}.pc .pn{min-height:1.2em}.pc.right{background:#b8f0cf}.pc:disabled{opacity:.4}
+.mp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,3vw,40px);align-items:start;padding:6px 4px}.ml{grid-column:2}.mr{grid-column:3;max-width:320px}.ml{display:flex;flex-direction:column;align-items:center}.ml .go{margin-top:14px}
+.mt{font-size:1.3em;font-weight:800;margin:0 0 6px}.lg{grid-column:1;list-style:none;margin:44px 0 0;padding:0;display:grid;gap:6px;font-weight:700}.lg li{display:grid;grid-template-columns:2em 1fr;align-items:center}.lg i{font-style:normal;text-align:center}
+.mr{background:var(--pad);color:#2d3f4d;border-radius:18px;padding:10px 16px;min-height:6em}.mr h3{margin:0 0 6px;font-size:1.15em}.cf{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-weight:700}.cf li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #c9c2ae;padding:3px 0}.cf .no{border:0;opacity:.7}
+@media (max-width:720px){.mp{grid-template-columns:1fr}.ml,.mr{grid-column:1;max-width:none}.lg{margin:6px auto 0}}
 </style>
 </head>
 <body data-mode="draw">
@@ -186,10 +190,10 @@ function nextPic(){if(pdeck.length<2)pdeck=shuf([0,1,2,3,4,5]);let v=pdeck.pop()
 function pans(o,b){if(!pq||pq.done)return;
  if(o==pq.v){pq.done=1;let bm='';if(!pq.bad)bm=win(record(pq.v,pq.t,1));else sfx('ok');b.classList.add('right');b.querySelector('.pn').textContent=NAME[o];msg('对了！'+NAME[o]+' 🎉'+bm);burst();$('big').textContent=V[o][1][pq.t];save();setTimeout(nextPic,2000)}
  else{if(!pq.bad){record(pq.v,pq.t,0);lose();const k=V[pq.v][0]+' 听成 '+V[o][0];C[k]=(C[k]||0)+1}else sfx('bad');pq.bad=1;b.disabled=true;msg('再听一听 👂');setTimeout(()=>play(pq.v,pq.t),450)}}
-let rsArm=false;function showMap(){let n=0,pp=0,h='<table style="margin:6px auto;border-spacing:6px">';
+let rsArm=false;function showMap(){let n=0,pp=0,h='<table style="margin:0;border-spacing:6px">';
  for(let v=0;v<6;v++){h+=`<tr><td style="font-size:1.6em;font-weight:800;color:${V[v][2]}">${V[v][0]}</td>`;for(let t=0;t<4;t++){const m=M[v+''+t]||{s:0,n:0},ok=m.s>=3,pu=m.s>=6;if(ok)n++;if(pu)pp++;h+=`<td style="background:${pu?'#8e6bd8':ok?'#52b788':m.n?'#ffd166':'#d9e2e7'};color:${pu?'#fff':'#222'};border-radius:12px;padding:.3em .6em;font-size:1.6em;font-weight:800;text-align:center">${V[v][1][t]}</td>`}h+='</tr>'}
- const cf=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,c])=>k+' ×'+c).join('；');
- $('MAP').innerHTML=`<p style="font-size:1.3em;font-weight:800;text-align:center;margin:6px">⭐ 已掌握 ${n} / 24　💜 ${pp}</p>${h}</table><p style="text-align:center;margin:4px">🟩 连续答对 3 次：+1 奖励分　💜 连续答对 6 次：再 +2 奖励分<br>🟨 练习中　⬜ 还没练</p><p style="text-align:center;font-weight:700;margin:6px">常混淆：${cf||'暂无'}</p><p style="text-align:center"><button class="go x" id="rs">清除记录</button></p>`;
+ const cf=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,c])=>`<li><span>${k}</span><b>×${c}</b></li>`).join('');
+ $('MAP').innerHTML=`<div class="mp"><ul class="lg"><li><i>🟩</i>连续答对 3 次：+1 奖励分</li><li><i>💜</i>连续答对 6 次：再 +2 奖励分</li><li><i>🟨</i>练习中</li><li><i>⬜</i>还没练</li></ul><div class="ml"><p class="mt">⭐ 已掌握 ${n} / 24　💜 ${pp}</p>${h}</table><button class="go x" id="rs">清除记录</button></div><div class="mr"><h3>常混淆</h3><ul class="cf">${cf||'<li class="no">暂无 🎉</li>'}</ul></div></div>`;
  $('rs').onclick=()=>{if(!rsArm){rsArm=true;$('rs').textContent='再按一次确认清除';setTimeout(()=>{rsArm=false;if($('rs'))$('rs').textContent='清除记录'},3000);return}M={};C={};stars=0;rsArm=false;save();showMap()}}
 function burst(){const E=['⭐','🎈','🌈','✨','🎉'];for(let i=0;i<8;i++){const s=document.createElement('div');s.className='pop';s.textContent=E[i%5];s.style.left=(15+Math.random()*70)+'vw';s.style.top=(40+Math.random()*30)+'vh';s.style.animationDelay=i*60+'ms';document.body.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 setMode('draw');save();
